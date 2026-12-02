@@ -110,11 +110,11 @@ hl.config({
   }
 })
 
--- Natural scroll: global keys cover mouse (input.natural_scroll) and touchpad
--- (input.touchpad.natural_scroll), but Hyprland resolves per-device config
--- separately and classifies some devices (e.g. qemu-virtio-tablet) as touchpads.
--- Set it per-device too so the global value can't be shadowed (see hyprwm/Hyprland#2458).
+-- Natural scroll in vm
 hl.device({ name = "qemu-virtio-tablet", natural_scroll = true })
+
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
 hl.animation({ leaf = "windows", enabled = true, speed = 7, bezier = "default" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default", style = "popin 80%" })
@@ -187,9 +187,9 @@ hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh 
 hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hubstaff-toggle.sh"),
   { description = "Hubstaff toggle timer" })
 
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output"))
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -o ~/Pictures/hyprshot"))
 hl.bind("ALT + SHIFT + 3", hl.dsp.exec_cmd("hyprshot -m output"))
-hl.bind("ALT + SHIFT + 4", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind("ALT + SHIFT + 4", hl.dsp.exec_cmd("hyprscreenshot -o ~/Pictures/hyprshot"))
 hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrecord"),
   { description = "Screen record fullscreen (toggle to stop)" })
 
