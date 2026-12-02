@@ -29,5 +29,26 @@ fi
 
 [[ $aqi =~ ^[0-9]+$ ]] || aqi=null
 
-jq -cn --argjson f "$forecast" --argjson aqi "$aqi" \
-  '{temperature: ($f.current.temperature_2m // null), apparent: ($f.current.apparent_temperature // null), aqi: $aqi, weather: ($f.current.weather_code // null), day: ($f.current.is_day // null)}'
+cache="${1:-${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/weather.json}"
+
+out=$(jq -cn --argjson f "$forecast" --argjson aqi "$aqi" \
+  '{temperature: ($f.current.temperature_2m // null), apparent: ($f.current.apparent_temperature // null), aqi: $aqi, weather: ($f.current.weather_code // null), day: ($f.current.is_day // null)}') || exit 1
+
+# Persist the last good read so a reload can show it while revalidating.
+# If this run failed to scrape AQI, keep the previous cached value.
+cache_out=$out
+if [[ $aqi == null && -s $cache ]]; then
+  prev_aqi=$(jq -r '.aqi // empty' "$cache" 2>/dev/null || true)
+  if [[ $prev_aqi =~ ^[0-9]+$ ]]; then
+    cache_out=$(jq -cn --argjson o "$out" --argjson aqi "$prev_aqi" '$o | .aqi = $aqi')
+  fi
+fi
+
+if [[ -n $cache_out ]]; then
+  mkdir -p "$(dirname "$cache")" 2>/dev/null || true
+  if tmp=$(mktemp "$cache.XXXXXX" 2>/dev/null); then
+    printf '%s\n' "$cache_out" >"$tmp" && mv -f "$tmp" "$cache" || rm -f "$tmp"
+  fi
+fi
+
+printf '%s\n' "$out"

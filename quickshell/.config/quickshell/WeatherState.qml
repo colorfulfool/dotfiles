@@ -15,6 +15,40 @@ Item {
     property bool isDay: true
     property bool refreshQueued: false
 
+    // Apply a JSON payload from either the on-disk cache or a live fetch.
+    function apply(raw) {
+        raw = String(raw || "").trim();
+        if (!raw)
+            return;
+        try {
+            var data = JSON.parse(raw);
+            var temp = parseFloat(data.temperature);
+            var apparent = parseFloat(data.apparent);
+            var aqi = parseFloat(data.aqi);
+            var weather = parseInt(data.weather, 10);
+            if (!isNaN(temp))
+                root.temperature = temp;
+            if (!isNaN(apparent))
+                root.apparentTemperature = apparent;
+            if (!isNaN(aqi))
+                root.aqi = aqi;
+            if (!isNaN(weather))
+                root.weatherCode = weather;
+            if (data.day !== null && data.day !== undefined)
+                root.isDay = Number(data.day) !== 0;
+        } catch (e) {
+        }
+    }
+
+    // Stale-while-revalidate: show the last successful read immediately on
+    // startup, then let weatherProc fetch and overwrite it in the background.
+    FileView {
+        id: cacheFile
+        path: Quickshell.cachePath("weather.json")
+        blockLoading: true
+    }
+    Component.onCompleted: root.apply(cacheFile.text())
+
     function refresh() {
         if (weatherProc.running) {
             root.refreshQueued = true;
@@ -25,31 +59,11 @@ Item {
 
     Process {
         id: weatherProc
-        command: ["bash", Quickshell.shellPath("weather-data.sh")]
+        command: ["bash", Quickshell.shellPath("weather-data.sh"), Quickshell.cachePath("weather.json")]
         stdout: StdioCollector {
             waitForEnd: true
             onStreamFinished: {
-                var raw = String(text || "").trim();
-                if (raw) {
-                    try {
-                        var data = JSON.parse(raw);
-                        var temp = parseFloat(data.temperature);
-                        var apparent = parseFloat(data.apparent);
-                        var aqi = parseFloat(data.aqi);
-                        var weather = parseInt(data.weather, 10);
-                        if (!isNaN(temp))
-                            root.temperature = temp;
-                        if (!isNaN(apparent))
-                            root.apparentTemperature = apparent;
-                        if (!isNaN(aqi))
-                            root.aqi = aqi;
-                        if (!isNaN(weather))
-                            root.weatherCode = weather;
-                        if (data.day !== null && data.day !== undefined)
-                            root.isDay = Number(data.day) !== 0;
-                    } catch (e) {
-                    }
-                }
+                root.apply(text);
                 if (root.refreshQueued) {
                     root.refreshQueued = false;
                     Qt.callLater(root.refresh);
