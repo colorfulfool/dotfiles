@@ -123,8 +123,8 @@ Scope {
 
                 Pill {
                     id: jobsPill
-                    anchors.left: pluginsPill.right
-                    anchors.leftMargin: 8
+                    anchors.right: mainPill.left
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     padding: 13
                     active: jobsRow.active
@@ -136,7 +136,7 @@ Scope {
 
                 Pill {
                     id: mediaPill
-                    anchors.left: jobsRow.active ? jobsPill.right : pluginsPill.right
+                    anchors.left: pluginsPill.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     padding: 13
@@ -149,7 +149,7 @@ Scope {
 
                 Pill {
                     id: weatherPill
-                    anchors.left: mediaRow.hasMedia ? mediaPill.right : (jobsRow.active ? jobsPill.right : pluginsPill.right)
+                    anchors.left: mediaRow.hasMedia ? mediaPill.right : pluginsPill.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     padding: 16
@@ -162,6 +162,9 @@ Scope {
     }
 
     Notifications {
+    }
+
+    ReloadPopup {
     }
 }
 

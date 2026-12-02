@@ -180,7 +180,7 @@ hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(launch(browser .. " --private")), {
 hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { description = "Lock screen" })
 hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("lid-guard mode toggle"),
   { description = "Cycle sleep mode (allow / awake / agents)" })
-hl.bind("SUPER + M", hl.dsp.exec_cmd("launch-or-focus lollypop"), { description = "Music" })
+hl.bind("SUPER + M", hl.dsp.exec_cmd("launch-or-focus lollypop flatpak run org.gnome.Lollypop"), { description = "Music" })
 hl.bind("SUPER + T", hl.dsp.exec_cmd(launch(terminal .. " -e btop")), { description = "Top" })
 hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"),
   { description = "Random wallpaper (swaybg, ARM-safe)" })

@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Services.UPower
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,6 +24,22 @@ BarText {
     property bool charging: state === UPowerDeviceState.Charging || state === UPowerDeviceState.PendingCharge
     property bool full: state === UPowerDeviceState.FullyCharged
     property bool low: pct <= 20
+    property string governor: "unknown"
+
+    Process {
+        id: govProc
+        command: ["cat", "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"]
+        running: true
+        stdout: SplitParser {
+            onRead: (line) => { battRoot.governor = line.trim() }
+        }
+    }
+    Timer {
+        interval: 300000
+        running: true
+        repeat: true
+        onTriggered: govProc.running = true
+    }
 
     text: {
         if (!ready)
