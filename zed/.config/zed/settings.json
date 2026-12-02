@@ -37,6 +37,7 @@
     }
   },
   "features": {
+    "inline_completion_provider": "none",
     "copilot": false
   },
   "copilot": {
