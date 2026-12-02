@@ -157,9 +157,6 @@ hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 hl.layer_rule({ match = { namespace = "wofi" }, animation = "fade" })
 hl.layer_rule({ match = { namespace = "wofi" }, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell" }, blur = true })
--- swaybg swaps (wallpaper.sh) must be instant: with fadeLayersOut enabled,
--- killing the old instance replays the old image fading out on top of the
--- new one. (swaybg's layer namespace is "wallpaper".)
 hl.layer_rule({ match = { namespace = "wallpaper" }, no_anim = true, animation = "none" })
 
 hl.bind("SUPER + X", hl.dsp.window.close())
@@ -178,30 +175,21 @@ hl.bind("SUPER + E", hl.dsp.exec_cmd(launch(fileManager)))
 hl.bind("SUPER + B", hl.dsp.exec_cmd(launch(browser)), { description = "Browser" })
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd(launch(browser .. " --private")), { description = "Browser (private)" })
 hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { description = "Lock screen" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("lid-guard mode toggle"),
-  { description = "Cycle sleep mode (allow / awake / agents)" })
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("lid-guard mode toggle"), { description = "Cycle sleep mode (allow / awake / agents)" })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("launch-or-focus lollypop flatpak run org.gnome.Lollypop"), { description = "Music" })
 hl.bind("SUPER + T", hl.dsp.exec_cmd(launch(terminal .. " -e btop")), { description = "Top" })
-hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"),
-  { description = "Random wallpaper (swaybg, ARM-safe)" })
-hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hubstaff-toggle.sh"),
-  { description = "Hubstaff toggle timer" })
+hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"), { description = "Random wallpaper (swaybg, ARM-safe)" })
+hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hubstaff-toggle.sh"), { description = "Hubstaff toggle timer" })
 
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -o ~/Pictures/hyprshot"))
-hl.bind("ALT + SHIFT + 3", hl.dsp.exec_cmd("hyprshot -m output"))
-hl.bind("ALT + SHIFT + 4", hl.dsp.exec_cmd("hyprscreenshot -o ~/Pictures/hyprshot"))
-hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrecord"),
-  { description = "Screen record fullscreen (toggle to stop)" })
+hl.bind("Print", hl.dsp.exec_cmd("hyprscreenshot"))
+hl.bind("ALT + SHIFT + 3", hl.dsp.exec_cmd("hyprscreenshot -m eDP-1"))
+hl.bind("ALT + SHIFT + 4", hl.dsp.exec_cmd("hyprscreenshot"))
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrecord"), { description = "Screen record fullscreen (toggle to stop)" })
 
-hl.bind("XF86AudioRaiseVolume",
-  hl.dsp.exec_cmd("pamixer -u; pamixer -i 5; date +%s%N > $HOME/.cache/quickshell-audio-poke"),
-  { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",
-  hl.dsp.exec_cmd("pamixer -u; pamixer -d 5; date +%s%N > $HOME/.cache/quickshell-audio-poke"),
-  { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pamixer -u; pamixer -i 5; date +%s%N > $HOME/.cache/quickshell-audio-poke"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pamixer -u; pamixer -d 5; date +%s%N > $HOME/.cache/quickshell-audio-poke"), { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pamixer --default-source -m"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pamixer -t; date +%s%N > $HOME/.cache/quickshell-audio-poke"),
-  { locked = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pamixer -t; date +%s%N > $HOME/.cache/quickshell-audio-poke"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
