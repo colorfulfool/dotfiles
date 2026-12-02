@@ -22,6 +22,8 @@ local launch = function(cmd) return "uwsm-app -- " .. cmd end
 hl.on("hyprland.start", function()
   hl.exec_cmd(launch("quickshell"))
   hl.exec_cmd(launch("hypridle"))
+  -- Answer Dolphin's "Set as Wallpaper" Plasma D-Bus call under Hyprland.
+  hl.exec_cmd("~/.config/hypr/scripts/plasma-wallpaper-dbus.py")
   hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh restore")
   hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
   hl.exec_cmd(launch("yin_yang --minimized"))
@@ -178,7 +180,7 @@ hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { des
 hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("lid-guard mode toggle"), { description = "Cycle sleep mode (allow / awake / agents)" })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("launch-or-focus lollypop flatpak run org.gnome.Lollypop"), { description = "Music" })
 hl.bind("SUPER + T", hl.dsp.exec_cmd(launch(terminal .. " -e btop")), { description = "Top" })
-hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"), { description = "Random wallpaper (swaybg, ARM-safe)" })
+hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"), { description = "Random wallpaper" })
 hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hubstaff-toggle.sh"), { description = "Hubstaff toggle timer" })
 
 hl.bind("Print", hl.dsp.exec_cmd("hyprscreenshot"))

@@ -2,7 +2,12 @@
 # Random wallpaper fetcher for swaybg (ARM-safe, no hyprpaper/omarchy bar).
 # Usage:
 #   wallpaper.sh next     # download random wallpaper, apply via swaybg
+#   wallpaper.sh set PATH # apply an existing image (Dolphin "Set as Wallpaper")
 #   wallpaper.sh restore  # re-apply remembered wallpaper (autostart)
+#
+# Downloads random images from Wallhaven (SFW + sketchy, 16:9, >= 2560x1440 by default).
+# Override with env vars: WALLHAVEN_QUERY, WALLHAVEN_API_KEY, WALLHAVEN_PURITY,
+# WALLHAVEN_CATEGORIES, WALLHAVEN_ATLEAST, WALLHAVEN_RATIOS.
 #
 # Downloads -> $HOME/Pictures/wallpapers/
 # State     -> $HOME/.local/state/swaybg/current-wallpaper (and hyprpaper compat)
@@ -16,6 +21,17 @@ HYPR_STATE_DIR="$HOME/.local/state/hyprpaper"
 HYPR_STATE_FILE="$HYPR_STATE_DIR/current-wallpaper"
 FALLBACK="$HOME/.dotfiles/nix/city.jpg"
 MAX_KEEP=50
+
+# Wallhaven search settings (override via environment).
+# purity: bitmask - 100 = SFW, 010 = sketchy, 001 = NSFW (110 = SFW + sketchy)
+# categories: bitmask of 100 (general) + 010 (anime) + 001 (people)
+WALLHAVEN_API="${WALLHAVEN_API:-https://wallhaven.cc/api/v1/search}"
+WALLHAVEN_QUERY="${WALLHAVEN_QUERY:-}"
+WALLHAVEN_API_KEY="${WALLHAVEN_API_KEY:-}"
+WALLHAVEN_PURITY="${WALLHAVEN_PURITY:-111}"
+WALLHAVEN_CATEGORIES="${WALLHAVEN_CATEGORIES:-111}"
+WALLHAVEN_ATLEAST="${WALLHAVEN_ATLEAST:-2560x1440}"
+WALLHAVEN_RATIOS="${WALLHAVEN_RATIOS:-16x9}"
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
@@ -55,12 +71,47 @@ apply_wallpaper() {
 
 cmd_next() {
   mkdir -p "$WALL_DIR"
-  local tmp
+  if ! command -v jq >/dev/null 2>&1; then
+    notify "jq not installed (pacman -S jq)"
+    return 1
+  fi
+
+  local tmpjson tmp
+  tmpjson="$(mktemp --suffix=.json)"
   tmp="$(mktemp --suffix=.jpg)"
   # shellcheck disable=SC2064
-  trap "rm -f '$tmp'" EXIT
+  trap "rm -f '$tmpjson' '$tmp'" EXIT
 
-  if ! curl -sSL --max-time 30 --retry 2 "https://picsum.photos/seed/$RANDOM/2560/1440" -o "$tmp"; then
+  local -a args=(
+    -sSL --max-time 30 --retry 2 --get
+    --data-urlencode "sorting=random"
+    --data-urlencode "categories=$WALLHAVEN_CATEGORIES"
+    --data-urlencode "purity=$WALLHAVEN_PURITY"
+    --data-urlencode "atleast=$WALLHAVEN_ATLEAST"
+    --data-urlencode "ratios=$WALLHAVEN_RATIOS"
+  )
+  [[ -n $WALLHAVEN_QUERY ]] && args+=(--data-urlencode "q=$WALLHAVEN_QUERY")
+  [[ -n $WALLHAVEN_API_KEY ]] && args+=(--data-urlencode "apikey=$WALLHAVEN_API_KEY")
+
+  if ! curl "${args[@]}" "$WALLHAVEN_API" -o "$tmpjson"; then
+    notify "Wallhaven request failed (offline?) — keeping current wallpaper"
+    return 1
+  fi
+
+  local url
+  url="$(jq -r '.data[]?.path // empty' "$tmpjson" 2>/dev/null | shuf -n 1 || true)"
+  if [[ -z $url ]]; then
+    notify "No Wallhaven results — keeping current wallpaper"
+    return 1
+  fi
+
+  local ext="${url##*.}"
+  case "$ext" in
+    jpg | jpeg | png | webp) ;;
+    *) ext=jpg ;;
+  esac
+
+  if ! curl -sSL --max-time 60 --retry 2 "$url" -o "$tmp"; then
     notify "Download failed (offline?) — keeping current wallpaper"
     return 1
   fi
@@ -69,12 +120,27 @@ cmd_next() {
     return 1
   fi
 
-  local dest="$WALL_DIR/wallpaper-$(date +%Y%m%d-%H%M%S).jpg"
+  local dest="$WALL_DIR/wallpaper-$(date +%Y%m%d-%H%M%S).$ext"
   mv "$tmp" "$dest"
   trap - EXIT
-  ls -1t "$WALL_DIR"/wallpaper-*.jpg 2>/dev/null | tail -n +$((MAX_KEEP + 1)) | xargs -r rm -f --
+  rm -f "$tmpjson"
+  ls -1t "$WALL_DIR"/wallpaper-* 2>/dev/null | tail -n +$((MAX_KEEP + 1)) | xargs -r rm -f --
   apply_wallpaper "$dest"
   notify "New wallpaper: $(basename "$dest")"
+}
+
+cmd_set() {
+  local img="${1:-}"
+  if [[ -z $img ]]; then
+    echo "Usage: $(basename "$0") set PATH" >&2
+    return 1
+  fi
+  if [[ ! -f $img ]]; then
+    notify "Not found: $img"
+    return 1
+  fi
+  apply_wallpaper "$img"
+  notify "New wallpaper: $(basename "$img")"
 }
 
 cmd_restore() {
@@ -112,6 +178,7 @@ cmd_restore() {
 
 case "${1:-}" in
   next) cmd_next ;;
+  set) cmd_set "${2:-}" ;;
   restore) cmd_restore ;;
-  *) echo "Usage: $(basename "$0") {next|restore}" >&2; exit 1 ;;
+  *) echo "Usage: $(basename "$0") {next|set PATH|restore}" >&2; exit 1 ;;
 esac
