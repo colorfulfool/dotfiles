@@ -180,7 +180,7 @@ hl.bind("SUPER + CTRL + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), { des
 hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("lid-guard mode toggle"), { description = "Cycle sleep mode (allow / awake / agents)" })
 hl.bind("SUPER + M", hl.dsp.exec_cmd("launch-or-focus lollypop flatpak run org.gnome.Lollypop"), { description = "Music" })
 hl.bind("SUPER + T", hl.dsp.exec_cmd(launch(terminal .. " -e btop")), { description = "Top" })
-hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh next"), { description = "Random wallpaper" })
+hl.bind("SUPER + ALT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh cycle"), { description = "Cycle wallpaper" })
 hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/hubstaff-toggle.sh"), { description = "Hubstaff toggle timer" })
 
 hl.bind("Print", hl.dsp.exec_cmd("hyprscreenshot"))

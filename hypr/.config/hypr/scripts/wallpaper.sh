@@ -2,6 +2,7 @@
 # Random wallpaper fetcher for swaybg (ARM-safe, no hyprpaper/omarchy bar).
 # Usage:
 #   wallpaper.sh next     # download random wallpaper, apply via swaybg
+#   wallpaper.sh cycle    # cycle to the next local wallpaper in $WALL_DIR
 #   wallpaper.sh set PATH # apply an existing image (Dolphin "Set as Wallpaper")
 #   wallpaper.sh restore  # re-apply remembered wallpaper (autostart)
 #
@@ -129,6 +130,40 @@ cmd_next() {
   notify "New wallpaper: $(basename "$dest")"
 }
 
+cmd_cycle() {
+  if [[ ! -d $WALL_DIR ]]; then
+    notify "No wallpaper folder: $WALL_DIR"
+    return 1
+  fi
+
+  local -a files=()
+  mapfile -d '' -t files < <(
+    find "$WALL_DIR" -maxdepth 1 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+      -o -iname '*.bmp' -o -iname '*.gif' -o -iname '*.avif' \) -print0 |
+      sort -z
+  )
+
+  local count="${#files[@]}"
+  if ((count == 0)); then
+    notify "No wallpapers in $WALL_DIR"
+    return 1
+  fi
+
+  # Find where we are in the list, then advance (wrapping around).
+  local current="" i next=0
+  [[ -f $STATE_FILE ]] && current="$(cat "$STATE_FILE")"
+  for i in "${!files[@]}"; do
+    if [[ ${files[$i]} == "$current" ]]; then
+      next=$(((i + 1) % count))
+      break
+    fi
+  done
+
+  apply_wallpaper "${files[$next]}"
+  notify "$((next + 1))/$count $(basename "${files[$next]}")"
+}
+
 cmd_set() {
   local img="${1:-}"
   if [[ -z $img ]]; then
@@ -178,7 +213,8 @@ cmd_restore() {
 
 case "${1:-}" in
   next) cmd_next ;;
+  cycle) cmd_cycle ;;
   set) cmd_set "${2:-}" ;;
   restore) cmd_restore ;;
-  *) echo "Usage: $(basename "$0") {next|set PATH|restore}" >&2; exit 1 ;;
+  *) echo "Usage: $(basename "$0") {next|cycle|set PATH|restore}" >&2; exit 1 ;;
 esac
