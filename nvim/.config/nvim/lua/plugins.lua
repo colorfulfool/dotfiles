@@ -385,6 +385,14 @@ return packer.startup(function(use)
               library = vim.api.nvim_get_runtime_file("", true),
               checkThirdParty = false,
             },
+            format = {
+              enable = true,
+              defaultConfig = {
+                -- "unset" disables line-width checks, so save-format keeps
+                -- long lines intact instead of rewrapping them
+                max_line_length = "unset",
+              },
+            },
           },
         },
       })
