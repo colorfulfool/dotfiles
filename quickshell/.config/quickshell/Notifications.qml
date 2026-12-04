@@ -152,8 +152,8 @@ Scope {
                 id: popupColumn
                 anchors.top: parent.top
                 anchors.right: parent.right
-                anchors.topMargin: 12
-                anchors.rightMargin: 12
+                anchors.topMargin: BarTheme.barMarginTop
+                anchors.rightMargin: BarTheme.barMarginTop
                 width: root.cardWidth
                 spacing: 8
 
