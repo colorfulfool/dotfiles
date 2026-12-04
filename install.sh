@@ -135,11 +135,10 @@ for s in launch-or-focus screenrecord; do
   ln -sf "$script_dir/hypr/.config/hypr/scripts/$s.sh" "$HOME/.local/bin/$s"
 done
 
-# better-control: install my fork (PR #172) instead of the AUR package,
-# until it gets merged upstream.
-# https://github.com/better-ecosystem/better-control/pull/172
+# better-control: install my fork branch (upstream plus local fixes) instead
+# of the AUR package.
 BETTER_CONTROL_REPO="https://github.com/colorfulfool/better-control.git"
-BETTER_CONTROL_BRANCH="read-tab-from-file"
+BETTER_CONTROL_BRANCH="ui-and-logging-fixes"
 
 # `make install` writes to the same paths as the AUR package, so remove
 # any AUR-installed version first to avoid file conflicts.
