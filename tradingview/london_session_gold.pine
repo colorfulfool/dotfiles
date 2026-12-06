@@ -1,0 +1,85 @@
+// London Session High/Low — Gold (XAUUSD)
+//@version=5
+indicator("London Session High/Low (Gold)", overlay=true, max_lines_count=500, max_labels_count=500)
+
+tzInput       = input.string("Europe/London", "Timezone", options=["Europe/London","UTC","America/New_York","Asia/Tokyo"])
+sessionStart  = input.string("0800", "Session Start (HHMM)")
+sessionEnd    = input.string("1630", "Session End (HHMM)")
+showHigh      = input.bool(true, "Show Session High")
+showLow       = input.bool(true, "Show Session Low")
+highColor     = input.color(color.new(color.teal, 0), "High Color")
+lowColor      = input.color(color.new(color.orange, 0), "Low Color")
+lineWidth     = input.int(2, "Line Width", minval=1, maxval=4)
+extendRight   = input.bool(true, "Extend Lines to Right")
+labelSize     = input.string("small", "Label Size", options=["tiny","small","normal","large"])
+
+ls = labelSize == "tiny" ? size.tiny : labelSize == "small" ? size.small : labelSize == "normal" ? size.normal : size.large
+
+inSession = not na(time(timeframe.period, sessionStart + "-" + sessionEnd, tzInput))
+
+var float sessHigh = na
+var float sessLow  = na
+var int   sessHighTime = na
+var int   sessLowTime  = na
+
+var line  lnH = na
+var line  lnL = na
+var label lbH = na
+var label lbL = na
+
+newSession = inSession and not inSession[1]
+if newSession
+    sessHigh := high
+    sessLow  := low
+    sessHighTime := time
+    sessLowTime  := time
+    if not na(lnH)
+        line.delete(lnH)
+    if not na(lnL)
+        line.delete(lnL)
+    if not na(lbH)
+        label.delete(lbH)
+    if not na(lbL)
+        label.delete(lbL)
+    lnH := na
+    lnL := na
+    lbH := na
+    lbL := na
+else if inSession
+    if high > sessHigh
+        sessHigh := high
+        sessHighTime := time
+    if low < sessLow
+        sessLow := low
+        sessLowTime := time
+
+// Draw/update lines while in session and after
+if inSession
+    if showHigh
+        x2 = extendRight ? time + (time - time[1]) * 50 : sessHighTime
+        if na(lnH)
+            lnH := line.new(sessHighTime, sessHigh, x2, sessHigh, xloc=xloc.bar_time, extend=extendRight ? extend.right : extend.none, color=highColor, width=lineWidth)
+            lbH := label.new(sessHighTime, sessHigh, "LH " + str.tostring(sessHigh, format.mintick), xloc=xloc.bar_time, style=label.style_label_left, color=highColor, textcolor=color.white, size=ls)
+        else
+            line.set_xy1(lnH, sessHighTime, sessHigh)
+            line.set_xy2(lnH, x2, sessHigh)
+            label.set_xy(lbH, sessHighTime, sessHigh)
+            label.set_text(lbH, "LH " + str.tostring(sessHigh, format.mintick))
+    if showLow
+        x2 = extendRight ? time + (time - time[1]) * 50 : sessLowTime
+        if na(lnL)
+            lnL := line.new(sessLowTime, sessLow, x2, sessLow, xloc=xloc.bar_time, extend=extendRight ? extend.right : extend.none, color=lowColor, width=lineWidth)
+            lbL := label.new(sessLowTime, sessLow, "LL " + str.tostring(sessLow, format.mintick), xloc=xloc.bar_time, style=label.style_label_left, color=lowColor, textcolor=color.white, size=ls)
+        else
+            line.set_xy1(lnL, sessLowTime, sessLow)
+            line.set_xy2(lnL, x2, sessLow)
+            label.set_xy(lbL, sessLowTime, sessLow)
+            label.set_text(lbL, "LL " + str.tostring(sessLow, format.mintick))
+
+// Freeze lines at session end (stop extending) by turning off extend
+sessionEnded = not inSession and inSession[1]
+if sessionEnded
+    if not na(lnH)
+        line.set_extend(lnH, extend.none)
+    if not na(lnL)
+        line.set_extend(lnL, extend.none)

@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, hyprscreenshot ? null, ... }:
 
 let
   dotfiles = pkgs.fetchgit {
@@ -21,7 +21,7 @@ in
 
 {
   imports = [
-    <nixpkgs/nixos/modules/installer/cd-dvd/installation-cd-graphical-base.nix>
+    "${pkgs.path}/nixos/modules/installer/cd-dvd/installation-cd-graphical-base.nix"
   ];
 
   # Enable graphical services and Wayland
@@ -31,7 +31,11 @@ in
   services.displayManager.sddm.enable = true;
   services.displayManager.sddm.wayland.enable = true;
 
-  programs.hyprland.enable = true;
+  programs.hyprland = {
+    enable = true;
+    # Launch through UWSM, matching the dotfiles (hyprland.lua uses uwsm-app).
+    withUWSM = true;
+  };
 
   programs.neovim = {
     enable = true;
@@ -54,7 +58,7 @@ in
 
   # Install requested packages
   environment.systemPackages = with pkgs; [
-    waybar
+    quickshell # bar (started by hyprland.lua)
     wofi
     kitty
     zellij
@@ -69,9 +73,8 @@ in
     bat # file preview in fzf alias
     zoxide # directory jumping (zsh init)
     ruby
-    nautilus # file manager (hyprland.lua)
+    dolphin # file manager (hyprland.lua)
     xdg-utils # xdg-open etc.
-    hyprshot  # Screenshot tool
     hypridle # idle daemon (hypridle.conf)
     hyprlock # screen locker
     pamixer  # Audio control
@@ -91,8 +94,10 @@ in
     tailwindcss-language-server
     typescript # Go-based TypeScript LSP (tsgo binary, used by neovim; formerly typescript-go)
     btop
-    uwsm
     # NOTE: omarchy, better-control, yin-yang are AUR-only, unavailable in nixpkgs
+  ] ++ lib.optionals (hyprscreenshot != null) [
+    # Screenshot tool bound to Print / Alt+Shift+3 / Alt+Shift+4.
+    hyprscreenshot.packages.${pkgs.system}.default
   ];
 
   # Activation script to handle dotfiles and wallpaper
@@ -101,9 +106,11 @@ in
     mkdir -p /home/nixos
     cp -r ${dotfiles} /home/nixos/.dotfiles
 
-    # Stow dotfiles
+    # Stow dotfiles (skip packages missing from the pinned snapshot)
     cd /home/nixos/.dotfiles
-    ${pkgs.stow}/bin/stow -Sv hypr waybar nvim kitty zellij systemd zsh
+    for pkg in hypr waybar quickshell nvim kitty zellij systemd zsh; do
+      [ -d "$pkg" ] && ${pkgs.stow}/bin/stow -Sv "$pkg"
+    done
     git reset --hard
 
     # Initialize zsh config from dotfiles

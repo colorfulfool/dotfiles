@@ -8,12 +8,11 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 packages=(
   # Hyprland desktop
   hyprland
-  waybar
   wofi
+  quickshell # bar (started by hyprland.lua)
   swaybg
   hypridle
   hyprlock
-  hyprshot
   uwsm
 
   # Terminal
@@ -64,10 +63,11 @@ packages=(
   btop
 
   # File management
-  nautilus
+  dolphin # SUPER+E, FileManager1 D-Bus service, Dolphin "Set as Wallpaper"
   xdg-utils
   xdg-desktop-portal
   xdg-desktop-portal-gtk
+  xdg-desktop-portal-hyprland # screen sharing / portal backend for Hyprland
 
   # Wayland clipboard
   wl-clipboard
@@ -94,10 +94,17 @@ packages=(
   # Bluetooth/Network
   blueman
   networkmanager
+  plasma-nm # kded6 NetworkManager secret agent (Wi-Fi password prompt)
+  tailscale # quickshell tailnet switcher
+
+  # Input method (CapsLock compose via ~/.XCompose)
+  fcitx5
 
   # AUR/third-party
   yin-yang
   breezex-cursor-theme # BreezeX-Black (hyprland.lua, kcminputrc)
+  hyprscreenshot-git   # Print / Alt+Shift+3 / Alt+Shift+4 (replaces hyprshot)
+  herdr-bin            # lid-guard + herdr-server.service
 
   # Optional apps
   chromium
