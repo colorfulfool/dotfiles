@@ -166,6 +166,15 @@ trap 'rm -rf "$tmp_dir"' EXIT
 git clone --depth 1 --branch "$BETTER_CONTROL_BRANCH" "$BETTER_CONTROL_REPO" "$tmp_dir/better-control"
 sudo make -C "$tmp_dir/better-control" install
 
+# The bar's modules call toggle-better-control by name, but quickshell's PATH
+# has no ~/.scripts or ~/.local/bin, so link it into /usr/local/bin. A link,
+# not a copy: a stale copy there silently shadowed later fixes once.
+if [ -x "$HOME/.scripts/toggle-better-control" ]; then
+  sudo ln -sf "$HOME/.scripts/toggle-better-control" /usr/local/bin/toggle-better-control
+else
+  echo "warning: ~/.scripts/toggle-better-control missing; bar clicks won't open better-control" >&2
+fi
+
 # SDDM starts the Wayland greeter as its own Hyprland compositor. Keep its
 # monitor scale in sync with the user session; scale="auto" picks 1.5 on the
 # 14" 1080p internal panel (PPI ~144), making the greeter oversized.
