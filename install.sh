@@ -192,7 +192,15 @@ sudo install -Dm644 \
 sudo install -Dm644 \
   "$script_dir/system/etc/udev/rules.d/90-docker-bridge-ageing.rules" \
   /etc/udev/rules.d/90-docker-bridge-ageing.rules
+
+# horizontal-wheel.py re-emits mouse events through /dev/uinput, which is
+# root-only by default. Without this rule the service grabs the mouse, fails to
+# open uinput, and loops, swallowing input so the mouse "barely works".
+sudo install -Dm644 \
+  "$script_dir/system/etc/udev/rules.d/60-uinput.rules" \
+  /etc/udev/rules.d/60-uinput.rules
 sudo udevadm control --reload
+sudo udevadm trigger --name-match=uinput
 for bridge in /sys/class/net/br-* /sys/class/net/docker0; do
   [ -e "$bridge" ] || continue
   sudo ip link set dev "${bridge##*/}" type bridge ageing_time 8640000

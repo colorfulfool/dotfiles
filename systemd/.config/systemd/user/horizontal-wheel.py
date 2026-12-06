@@ -54,11 +54,15 @@ def click(ui, code):
 
 
 def run(source):
-    source.grab()
-    ui = make_uinput(source)
-    held = False
-    used = False
+    ui = None
     try:
+        # Create the virtual device first: if /dev/uinput is not writable,
+        # failing before grab() leaves the real mouse usable instead of
+        # swallowing its events in a restart loop.
+        ui = make_uinput(source)
+        source.grab()
+        held = False
+        used = False
         for event in source.read_loop():
             if event.type == ecodes.EV_KEY and event.code == MODIFIER:
                 if event.value == 1:
@@ -80,7 +84,8 @@ def run(source):
 
             ui.write_event(event)
     finally:
-        ui.close()
+        if ui is not None:
+            ui.close()
         source.close()
 
 

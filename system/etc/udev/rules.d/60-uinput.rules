@@ -1,0 +1,7 @@
+# The horizontal-wheel user service re-emits the mouse events it intercepts
+# through /dev/uinput. The kernel creates that node as root:root 0600, so the
+# service (running as the desktop user) cannot open it. It then grabs the real
+# mouse, fails, and loops, swallowing mouse input almost continuously.
+#
+# Let the input group -- which the desktop user is in -- write to it.
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
