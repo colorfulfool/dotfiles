@@ -62,6 +62,12 @@ packages=(
   # System monitor
   btop
 
+  # Multimedia
+  mpv
+  imv
+  yt-dlp
+  ani-cli
+
   # File management
   dolphin # SUPER+E, FileManager1 D-Bus service, Dolphin "Set as Wallpaper"
   xdg-utils
