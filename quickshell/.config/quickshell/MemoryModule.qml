@@ -13,9 +13,6 @@ RowLayout {
 
     BarText {
         text: ""
-        // U+EFC5 is also claimed by the URW C059 font (as a blank), so
-        // fontconfig fallback picks that before the Nerd Font and the icon
-        // renders broken. Pin the icon to the Nerd Font.
         font.family: "JetBrainsMono Nerd Font"
         opacity: BarTheme.dim
         Layout.alignment: Qt.AlignBaseline

@@ -160,6 +160,13 @@ trap 'rm -rf "$tmp_dir"' EXIT
 git clone --depth 1 --branch "$BETTER_CONTROL_BRANCH" "$BETTER_CONTROL_REPO" "$tmp_dir/better-control"
 sudo make -C "$tmp_dir/better-control" install
 
+# SDDM starts the Wayland greeter as its own Hyprland compositor. Keep its
+# monitor scale in sync with the user session; scale="auto" picks 1.5 on the
+# 14" 1080p internal panel (PPI ~144), making the greeter oversized.
+sudo install -Dm644 \
+  "$script_dir/system/usr/share/sddm/hyprland.lua" \
+  /usr/share/sddm/hyprland.lua
+
 # I2C-HID touchpad (MSFT0001:01 on the IdeaPad 3) stays bound but dead after
 # hibernation. Reset it on resume; systemd only looks in /usr/lib, not /etc.
 sudo install -Dm755 \

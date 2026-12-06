@@ -13,7 +13,7 @@ RowLayout {
     readonly property color dangerColor: {
         const value = Math.round(aqi);
         if (value <= 50)
-            return BarTheme.isLight ? "#1a7f37" : "#4ade80";
+            return BarTheme.isLight ? "#1a7f37" : "#4ade80"; // BarTheme.charged
         if (value <= 100)
             return BarTheme.isLight ? "#8a6d00" : "#facc15";
         if (value <= 150)
@@ -104,6 +104,6 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         text: root.aqiReady ? Math.round(root.aqi) : "--"
         color: root.aqiReady ? root.dangerColor : BarTheme.fg
-        opacity: root.aqiReady ? 1 : BarTheme.dim
+        opacity: root.aqiReady ? 0.9 : BarTheme.dim
     }
 }
