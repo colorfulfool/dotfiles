@@ -70,6 +70,7 @@ packages=(
 
   # File management
   dolphin # SUPER+E, FileManager1 D-Bus service, Dolphin "Set as Wallpaper"
+  kio-admin # Dolphin "Open as Administrator" (admin:/); KF6 KIO has no built-in sudo prompt
   xdg-utils
   xdg-desktop-portal
   xdg-desktop-portal-gtk
