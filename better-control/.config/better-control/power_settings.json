@@ -6,7 +6,7 @@
   "reboot": true,
   "shutdown": true,
   "commands": {
-    "lock": "pidof hyprlock || hyprlock",
+    "lock": "/home/colorfulfool/.scripts/delay hyprlock",
     "logout": "loginctl terminate-user $USER",
     "suspend": "systemctl suspend",
     "hibernate": "systemctl hibernate",
