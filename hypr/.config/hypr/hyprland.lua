@@ -21,6 +21,7 @@ local launch = function(cmd) return "uwsm-app -- " .. cmd end
 -- Execute your favorite apps at launch
 hl.on("hyprland.start", function()
   hl.exec_cmd(launch("quickshell"))
+  hl.exec_cmd(launch("nwg-dock-hyprland -d -p bottom -i 40 -mb 3 -nolauncher"))
   hl.exec_cmd(launch("hypridle"))
   -- Answer Dolphin's "Set as Wallpaper" Plasma D-Bus call under Hyprland.
   hl.exec_cmd("~/.config/hypr/scripts/plasma-wallpaper-dbus.py")
@@ -135,8 +136,10 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default
 hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "default" })
 hl.animation({ leaf = "fade", enabled = true, speed = 7, bezier = "default" })
+hl.curve("layer-hold", { type = "bezier", points = { { 1.0, 0.0 }, { 1.0, 0.2 } } })
 hl.animation({ leaf = "fadeLayers", enabled = true, speed = 3, bezier = "default" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "default" })
+hl.animation({ leaf = "fadeLayersIn", enabled = false, speed = 3, bezier = "default" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "layer-hold" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default", style = "slidevert" })
 
 hl.window_rule({ match = { tag = "floating-window" }, float = true, center = true, size = "800 600" })
@@ -171,6 +174,7 @@ hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 hl.layer_rule({ match = { namespace = "wofi" }, animation = "fade" })
 hl.layer_rule({ match = { namespace = "wofi" }, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell" }, blur = true })
+hl.layer_rule({ match = { namespace = "nwg-dock" }, animation = "slide bottom", blur = true, ignore_alpha = 0.55 })
 hl.layer_rule({ match = { namespace = "wallpaper" }, no_anim = true, animation = "none" })
 
 hl.bind("SUPER + X", hl.dsp.window.close())
@@ -183,6 +187,7 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + SHIFT + G", hl.dsp.group.toggle())
 hl.bind("SUPER + G", hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + ALT + G", hl.dsp.group.next())
+hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("pkill -RTMIN+1 -f '^nwg-dock-hyprland'"), { description = "Toggle dock" })
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd(launch(terminal)))
 hl.bind("SUPER + R", hl.dsp.exec_cmd(menu))
