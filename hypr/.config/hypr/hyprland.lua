@@ -116,7 +116,8 @@ hl.config({
     preserve_split = true
   },
   scrolling = {
-    fullscreen_on_one_column = false
+    fullscreen_on_one_column = false,
+    wrap_swapcol = false
   },
   misc = {
     disable_hyprland_logo = true,
