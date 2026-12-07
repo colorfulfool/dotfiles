@@ -35,6 +35,18 @@ hl.env("XCURSOR_SIZE", cursorSize)
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("TERMINAL", terminal)
 
+-- Expose ~/.local/bin (hyprscreenshot, screenrecord, lid-guard, launch-or-focus, ...) to spawned commands.
+-- Hyprland's session PATH (from systemd/uwsm) does not include it. Dedupe so reloads don't grow it.
+local localBin = ((os and os.getenv and os.getenv("HOME")) or "/home/colorfulfool") .. "/.local/bin"
+local parts, seen = { localBin }, { [localBin] = true }
+for dir in os.getenv("PATH"):gmatch("[^:]+") do
+  if not seen[dir] then
+    seen[dir] = true
+    parts[#parts + 1] = dir
+  end
+end
+hl.env("PATH", table.concat(parts, ":"))
+
 hl.config({
   input = {
     kb_layout = "us",
