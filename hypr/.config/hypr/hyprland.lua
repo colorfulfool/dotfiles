@@ -23,7 +23,6 @@ hl.on("hyprland.start", function()
   hl.exec_cmd(launch("quickshell"))
   hl.exec_cmd(launch("nwg-dock-hyprland -d -p bottom -i 40 -mb 3 -nolauncher"))
   hl.exec_cmd(launch("hypridle"))
-  -- Answer Dolphin's "Set as Wallpaper" Plasma D-Bus call under Hyprland.
   hl.exec_cmd("~/.config/hypr/scripts/plasma-wallpaper-dbus.py")
   hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh restore")
   hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
