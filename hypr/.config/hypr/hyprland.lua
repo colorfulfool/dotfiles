@@ -21,7 +21,7 @@ local launch = function(cmd) return "uwsm-app -- " .. cmd end
 -- Execute your favorite apps at launch
 hl.on("hyprland.start", function()
   hl.exec_cmd(launch("quickshell"))
-  hl.exec_cmd(launch("nwg-dock-hyprland -d -p bottom -i 40 -mb 3 -nolauncher"))
+  hl.exec_cmd(launch("nwg-dock-hyprland -d -p bottom -i 56 -mb 3 -nolauncher"))
   hl.exec_cmd(launch("hypridle"))
   hl.exec_cmd("~/.config/hypr/scripts/plasma-wallpaper-dbus.py")
   hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh restore")
@@ -187,7 +187,10 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + SHIFT + G", hl.dsp.group.toggle())
 hl.bind("SUPER + G", hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + ALT + G", hl.dsp.group.next())
-hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("pkill -RTMIN+1 -f '^nwg-dock-hyprland'"), { description = "Toggle dock" })
+-- Toggle dock visibility. Pattern must not be anchored: uwsm-app execs the
+-- full path (/bin/nwg-dock-hyprland). [n] keeps pkill from matching its own
+-- sh -c wrapper, whose command line also contains the dock name.
+hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("pkill -RTMIN+1 -f '[n]wg-dock-hyprland'"), { description = "Toggle dock" })
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd(launch(terminal)))
 hl.bind("SUPER + R", hl.dsp.exec_cmd(menu))
