@@ -1,4 +1,3 @@
-//@ pragma Env XDG_CONFIG_HOME = /home/colorfulfool/.config/qs-env
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
