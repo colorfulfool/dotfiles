@@ -7,7 +7,7 @@
   "shutdown": true,
   "commands": {
     "lock": "/home/colorfulfool/.scripts/delay hyprlock",
-    "logout": "loginctl terminate-user $USER",
+    "logout": "uwsm stop",
     "suspend": "systemctl suspend",
     "hibernate": "systemctl hibernate",
     "reboot": "systemctl reboot",
