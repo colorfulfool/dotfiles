@@ -24,6 +24,9 @@ in
     "${pkgs.path}/nixos/modules/installer/cd-dvd/installation-cd-graphical-base.nix"
   ];
 
+  # European (en_GB) date/time formats, matching the Arch setup.
+  i18n.defaultLocale = "en_GB.UTF-8";
+
   # Enable graphical services and Wayland
   services.xserver.enable = true;
 

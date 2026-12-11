@@ -140,6 +140,21 @@ for p in "${x86_only[@]}"; do
   $aur_helper -S --needed --noconfirm "$p" || echo "warning: skipping $p (not available on this architecture)"
 done
 
+# European (en_GB) date/time formats. The session reads them from
+# ~/.config/environment.d/10-locale.conf; glibc must have the locale
+# generated or date/time silently fall back to en_US.
+if ! locale -a | grep -qiE '^en_GB\.utf-?8$'; then
+  if grep -qE '^#\s*en_GB\.UTF-8 UTF-8' /etc/locale.gen; then
+    sudo sed -i -E 's/^#\s*en_GB\.UTF-8 UTF-8/en_GB.UTF-8 UTF-8/' /etc/locale.gen
+  elif ! grep -qE '^en_GB\.UTF-8 UTF-8' /etc/locale.gen; then
+    echo 'en_GB.UTF-8 UTF-8' | sudo tee -a /etc/locale.gen >/dev/null
+  fi
+  sudo locale-gen
+fi
+
+# GTK keeps its 24-hour clock setting separately from the locale.
+gsettings set org.gnome.desktop.interface clock-format '24h' 2>/dev/null || true
+
 # Expose the hypr helper scripts as commands, so keybinds (and anything else)
 # can call them by name instead of hardcoding ~/.config/hypr/scripts/<x>.sh.
 # ~/.local/bin is on PATH via ~/.config/environment.d/10-path.conf (stowed with
