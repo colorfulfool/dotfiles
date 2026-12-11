@@ -191,6 +191,13 @@ else
   echo "warning: ~/.scripts/toggle-better-control missing; bar clicks won't open better-control" >&2
 fi
 
+# `plymouth quit --retain-splash` leaves the boot splash (the Arch logo) in the
+# framebuffer. The greeter covers it, but when the greeter's compositor exits
+# and the user session's VT is not drawn yet, that stale frame flashes back.
+# Drop the override so plymouth hides the splash on quit.
+sudo rm -f /etc/systemd/system/plymouth-quit.service.d/retain-splash.conf
+sudo systemctl daemon-reload
+
 # SDDM starts the Wayland greeter as its own Hyprland compositor. Keep its
 # monitor scale in sync with the user session; scale="auto" picks 1.5 on the
 # 14" 1080p internal panel (PPI ~144), making the greeter oversized.
