@@ -30,7 +30,7 @@ Scope {
                     item: pluginsPill.pillItem
                 }
                 Region {
-                    item: jobsRow.active ? jobsPill.pillItem : maskNull
+                    item: jobsRow.active || recRow.active ? jobsPill.pillItem : maskNull
                 }
                 Region {
                     item: mediaRow.hasMedia ? mediaPill.pillItem : maskNull
@@ -49,7 +49,7 @@ Scope {
                     radius: 16
                 }
                 Region {
-                    item: jobsRow.active ? jobsPill.pillItem : maskNull
+                    item: jobsRow.active || recRow.active ? jobsPill.pillItem : maskNull
                     shape: RegionShape.Rect
                     radius: 16
                 }
@@ -126,10 +126,15 @@ Scope {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     padding: 13
-                    active: jobsRow.active
+                    spacing: 8
+                    active: jobsRow.active || recRow.active
 
                     KdeJobsPlugin {
                         id: jobsRow
+                    }
+
+                    ScreenRecordPlugin {
+                        id: recRow
                     }
                 }
 

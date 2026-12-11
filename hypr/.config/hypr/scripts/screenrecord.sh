@@ -98,4 +98,3 @@ for _ in {1..50}; do
 done
 
 printf '%s\n%s\n' "$pid" "$file" >"$STATE"
-notify "Recording ${file##*/}"
