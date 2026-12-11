@@ -35,6 +35,7 @@ EOF
 fi
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
 gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'
+gsettings set org.gnome.desktop.interface clock-format '24h'
 kwriteconfig6 --file ~/.config/kdeglobals --group General --key ColorScheme BreezeLight
 kwriteconfig6 --file ~/.config/kdeglobals --group Icons --key Theme breeze
 # kwriteconfig6 only flips the label; merge the real [Colors:*] palette.
