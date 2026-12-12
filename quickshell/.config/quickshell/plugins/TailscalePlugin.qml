@@ -217,7 +217,7 @@ Item {
                         var rows = [{
                             kind: "none",
                             key: "",
-                            label: "None",
+                            label: "none",
                             checked: !tailscaleCell.connected,
                             work: false
                         }];
