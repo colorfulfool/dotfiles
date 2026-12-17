@@ -1,3 +1,9 @@
+-- packer.nvim is unmaintained and still calls vim.tbl_islist, which was
+-- removed in Neovim 0.13 (replacement: vim.islist).
+if not vim.tbl_islist then
+  vim.tbl_islist = vim.islist
+end
+
 require("plugins")
 require("lsp-commands")
 require("commands")
@@ -31,6 +37,38 @@ vim.cmd("set cursorline")
 
 vim.opt.foldmethod = "manual"
 vim.opt.foldlevelstart = 99
+
+-- Rust's default folds query captures call_expression, which starts at the
+-- receiver of a method chain. A multi-line .child(...) then folds from the
+-- preceding div() instead of from .child(. Fold arguments instead: their range
+-- starts at the opening parenthesis of the actual call.
+vim.treesitter.query.set("rust", "folds", [[
+[
+  (mod_item)
+  (foreign_mod_item)
+  (function_item)
+  (struct_item)
+  (trait_item)
+  (enum_item)
+  (impl_item)
+  (type_item)
+  (union_item)
+  (const_item)
+  (let_declaration)
+  (loop_expression)
+  (for_expression)
+  (while_expression)
+  (if_expression)
+  (match_expression)
+  (arguments)
+  (array_expression)
+  (macro_definition)
+  (macro_invocation)
+  (attribute_item)
+  (block)
+  (use_declaration)+
+] @fold
+]])
 
 for _, key in ipairs({ "zc", "zC", "zo", "zO", "za", "zA", "zM", "zR", "zm", "zr", "zv", "zx" }) do
   vim.keymap.set("n", key, function()

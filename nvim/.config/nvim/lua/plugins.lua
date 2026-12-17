@@ -137,7 +137,7 @@ return packer.startup(function(use)
           -- keep any variable/constant whose name has a lowercase letter
           -- (drops SCREAMING_SNAKE_CASE consts, keeps camelCase + PascalCase)
           local defined = (kind == 'variable' or kind == 'constant')
-            and name and name:match('%l')
+              and name and name:match('%l')
           if not (callable or defined) then
             return nil
           end
@@ -149,11 +149,26 @@ return packer.startup(function(use)
       end, {})
 
       local SK = vim.lsp.protocol.SymbolKind
-      local KEEP = { Function = true, Method = true, Constructor = true,
-        Class = true, Interface = true, Enum = true, Namespace = true,
-        Module = true, Variable = true, Constant = true }
-      local RECURSE = { Class = true, Interface = true, Enum = true,
-        Namespace = true, Module = true, Struct = true }
+      local KEEP = {
+        Function = true,
+        Method = true,
+        Constructor = true,
+        Class = true,
+        Interface = true,
+        Enum = true,
+        Namespace = true,
+        Module = true,
+        Variable = true,
+        Constant = true
+      }
+      local RECURSE = {
+        Class = true,
+        Interface = true,
+        Enum = true,
+        Namespace = true,
+        Module = true,
+        Struct = true
+      }
 
       local function import_line_set(bufnr)
         local set = {}
@@ -180,7 +195,7 @@ return packer.startup(function(use)
           local kind = SK[s.kind]
           local sel = s.selectionRange or s.range or (s.location and s.location.range)
           local is_import = (kind == 'Variable' or kind == 'Constant')
-            and sel and imports[sel.start.line]
+              and sel and imports[sel.start.line]
           if sel and KEEP[kind] and not is_import then
             table.insert(out, {
               filename = vim.api.nvim_buf_get_name(bufnr),
@@ -202,7 +217,10 @@ return packer.startup(function(use)
         vim.lsp.buf_request_all(bufnr, 'textDocument/documentSymbol', params, function(results)
           local symbols
           for _, r in pairs(results or {}) do
-            if r.result and #r.result > 0 then symbols = r.result break end
+            if r.result and #r.result > 0 then
+              symbols = r.result
+              break
+            end
           end
           if not symbols then
             vim.notify('No document symbols', vim.log.levels.INFO)
@@ -314,10 +332,7 @@ return packer.startup(function(use)
       lspconfig.rust_analyzer.setup({ capabilities = capabilities })
       lspconfig.gopls.setup({ capabilities = capabilities })
       lspconfig.svelte.setup({ capabilities = capabilities })
-      -- asvla-site-frontend sets `html { font-size: 20px }`, so 1rem = 20px
-      -- there (e.g. `mt-1` is 0.25rem = 5px, not the usual 4px). Its worktrees
-      -- live under .../asvla-site-frontend/<branch>, so match the project name
-      -- anywhere in the root path rather than only as the directory basename.
+
       local function tailwind_root_font_size(root_dir)
         local path = root_dir
         if not path or path == '' then
