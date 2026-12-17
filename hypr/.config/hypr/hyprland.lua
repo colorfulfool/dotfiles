@@ -28,6 +28,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
   hl.exec_cmd(launch("yin_yang --minimized"))
   hl.exec_cmd(launch("dolphin --daemon"))
+  hl.exec_cmd(launch("dropbox"))
 end)
 
 hl.env("XCURSOR_THEME", cursorTheme)
