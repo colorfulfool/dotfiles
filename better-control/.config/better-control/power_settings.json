@@ -9,7 +9,7 @@
     "lock": "/home/colorfulfool/.scripts/delay hyprlock",
     "logout": "uwsm stop",
     "suspend": "systemctl suspend",
-    "hibernate": "systemctl hibernate",
+    "hibernate": "systemctl hibernate -i",
     "reboot": "systemctl reboot",
     "shutdown": "systemctl poweroff"
   },
