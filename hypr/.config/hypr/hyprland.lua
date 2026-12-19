@@ -123,6 +123,12 @@ hl.config({
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
     enable_anr_dialog = false
+  },
+  binds = {
+    -- Let focus/scroll move off a fullscreen window instead of being stuck on it.
+    movefocus_cycles_fullscreen = true,
+    -- Treat app-requested fullscreen (video, F11) as layout-handled too, so it can be scrolled away.
+    client_requested_fs_uses_layout_handler = true
   }
 })
 
@@ -184,7 +190,7 @@ hl.bind("SUPER + W", hl.dsp.window.close())
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + P", hl.dsp.exec_cmd("hyprpicker --autocopy"))
 hl.bind("SUPER + SHIFT + P", hl.dsp.window.pseudo())
-hl.bind("SUPER + F", hl.dsp.window.fullscreen())
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ layout_aware = true }))
 hl.bind("SUPER + SHIFT + G", hl.dsp.group.toggle())
 hl.bind("SUPER + G", hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + ALT + G", hl.dsp.group.next())
