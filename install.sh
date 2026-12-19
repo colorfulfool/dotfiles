@@ -211,6 +211,13 @@ sudo install -Dm755 \
   "$script_dir/system/usr/lib/systemd/system-sleep/i2c-hid-touchpad-reset" \
   /usr/lib/systemd/system-sleep/i2c-hid-touchpad-reset
 
+# OpenVPN's tun0 routes survive suspend while the VPN server host route does
+# not, leaving QOpenVPN "connected" but blackholing all traffic. Restart the
+# tunnel around sleep.
+sudo install -Dm755 \
+  "$script_dir/system/usr/lib/systemd/system-sleep/openvpn-restart-on-resume" \
+  /usr/lib/systemd/system-sleep/openvpn-restart-on-resume
+
 # Drop SSDP and Dropbox P2P broadcasts onto Docker bridges. Otherwise they
 # count as traffic for traefik-lazyload and idle dev containers never stop.
 sudo install -Dm644 \

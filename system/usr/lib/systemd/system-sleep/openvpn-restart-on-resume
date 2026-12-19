@@ -1,0 +1,40 @@
+#!/bin/bash
+# Restart active OpenVPN client units across sleep/resume.
+#
+# OpenVPN (DCO) keeps tun0 and its 0.0.0.0/1 + 128.0.0.0/1 routes alive
+# across suspend, but NetworkManager tears down the wlan link on sleep.
+# The kernel then drops the /32 host route to the VPN server, so after wake
+# encrypted outer packets match 0.0.0.0/1 and loop back into tun0
+# ("Dead loop on virtual device tun0"). systemd still reports the unit
+# active, so QOpenVPN shows connected while all traffic is blackholed.
+#
+# Stop the tunnel before sleep (clean route removal) and restart it after
+# wake once NetworkManager has restored connectivity.
+set -u
+
+STATE=/run/openvpn-restart-on-resume
+ACTION="${1:-}"
+
+case "$ACTION" in
+  pre)
+    : >"$STATE"
+    for unit in $(systemctl list-units --state=active --plain --no-legend \
+        'openvpn-client@*.service' | awk '{print $1}'); do
+      printf '%s\n' "$unit" >>"$STATE"
+      systemctl stop "$unit" || true
+    done
+    logger -t openvpn-restart-on-resume "stopped VPN before sleep: $(tr '\n' ' ' <"$STATE")"
+    ;;
+  post)
+    [ -s "$STATE" ] || exit 0
+    units=$(cat "$STATE")
+    rm -f "$STATE"
+    # Wait for Wi-Fi / DHCP so OpenVPN can resolve its remote immediately.
+    nm-online -q --timeout=45 || true
+    for unit in $units; do
+      systemctl start "$unit" || logger -t openvpn-restart-on-resume "failed to start $unit"
+    done
+    logger -t openvpn-restart-on-resume "restarted VPN after resume: $(printf '%s' "$units" | tr '\n' ' ')"
+    ;;
+esac
+exit 0
