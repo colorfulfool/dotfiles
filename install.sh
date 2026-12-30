@@ -67,6 +67,7 @@ packages=(
   imv
   yt-dlp
   ani-cli
+  calibre
 
   # File management
   dolphin # SUPER+E, FileManager1 D-Bus service, Dolphin "Set as Wallpaper"
@@ -197,6 +198,21 @@ fi
 # Drop the override so plymouth hides the splash on quit.
 sudo rm -f /etc/systemd/system/plymouth-quit.service.d/retain-splash.conf
 sudo systemctl daemon-reload
+
+# Custom UKI boot splash matching the minimal Plymouth theme (the Arch "A"
+# centered on black). Keep it out of /usr/share/systemd/bootctl: systemd owns
+# splash-arch.bmp and overwrites it with the full Arch Linux wordmark on
+# upgrade. The mkinitcpio presets point at this stable path instead.
+sudo install -Dm644 \
+  "$script_dir/system/usr/local/share/plymouth/splash-arch.bmp" \
+  /usr/local/share/plymouth/splash-arch.bmp
+sudo install -Dm644 \
+  "$script_dir/system/etc/mkinitcpio.d/linux.preset" \
+  /etc/mkinitcpio.d/linux.preset
+sudo install -Dm644 \
+  "$script_dir/system/etc/mkinitcpio.d/linux-zen.preset" \
+  /etc/mkinitcpio.d/linux-zen.preset
+sudo mkinitcpio -P
 
 # SDDM starts the Wayland greeter as its own Hyprland compositor. Keep its
 # monitor scale in sync with the user session; scale="auto" picks 1.5 on the
